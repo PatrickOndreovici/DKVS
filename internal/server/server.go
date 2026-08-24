@@ -25,8 +25,8 @@ func NewServer(addr string, store *store.Store, numberOfShards, currentShardIdx 
 
 func (s *Server) Run() error {
 	mux := http.NewServeMux()
-	mux.HandleFunc("/health", s.handleHealth)
-	mux.HandleFunc("/get", s.handleGet)
-	mux.HandleFunc("/put", s.handlePut)
+	mux.HandleFunc("GET /health", s.handleHealth)
+	mux.HandleFunc("GET /get", s.handleGet)
+	mux.HandleFunc("POST /put", s.handlePut)
 	return http.ListenAndServe(s.Addr, mux)
 }

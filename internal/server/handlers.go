@@ -25,7 +25,11 @@ func (s *Server) redirectIfWrongShard(w http.ResponseWriter, r *http.Request, ke
 		return true
 	}
 	// 307 keeps the method and body when the client follows the redirect.
-	http.Redirect(w, r, "http://"+addr+r.URL.Path, http.StatusTemporaryRedirect)
+	target := "http://" + addr + r.URL.Path
+	if r.URL.RawQuery != "" {
+		target += "?" + r.URL.RawQuery
+	}
+	http.Redirect(w, r, target, http.StatusTemporaryRedirect)
 	return true
 }
 
@@ -53,16 +57,15 @@ func (s *Server) handlePut(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleGet(w http.ResponseWriter, r *http.Request) {
-	var req RequestKeyValue
-	err := json.NewDecoder(r.Body).Decode(&req)
-	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+	key := r.URL.Query().Get("key")
+	if key == "" {
+		http.Error(w, "missing key parameter", http.StatusBadRequest)
 		return
 	}
-	if s.redirectIfWrongShard(w, r, req.Key) {
+	if s.redirectIfWrongShard(w, r, key) {
 		return
 	}
-	value, err := s.Store.Get(req.Key)
+	value, err := s.Store.Get(key)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
