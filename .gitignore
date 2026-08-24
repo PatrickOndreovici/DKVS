@@ -1,0 +1,16 @@
+# Compiled binary
+/dkvs
+*.exe
+
+# Database files
+*.db
+/data/
+
+# Go build/test artifacts
+*.test
+*.out
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
